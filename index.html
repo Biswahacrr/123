@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>TEAM ASSAM MODS V1</title>
+    
+    <!-- Firebase SDK (Version 8 use kar rahe hain taaki plain HTML me bina system ke chale) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <style>
+        /* Modern & Premium Dark Theme Styling */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle, #1a1a2e 0%, #0f0f1a 100%);
+            color: #ffffff;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Container setup */
+        .wrapper {
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Hide sections by default */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+
+        .active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* TEXT STYLING */
+        .title-main {
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 0px 15px rgba(255, 65, 108, 0.4);
+            margin-bottom: 5px;
+        }
+
+        .title-sub {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            background: linear-gradient(45deg, #00b4db, #0083b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 0px 15px rgba(0, 180, 219, 0.4);
+            margin-top: 0;
+            margin-bottom: 30px;
+        }
+
+        .title-login {
+            font-size: 24px;
+            color: #00b4db;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px rgba(0,180,219,0.3);
+        }
+
+        /* BUTTONS STYLING */
+        .btn {
+            background: linear-gradient(45deg, #1fddff, #0075ff);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 117, 255, 0.4);
+            transition: 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 5px rgba(0, 117, 255, 0.2);
+        }
+
+        /* INPUT BOXES */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-box {
+            width: 100%;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-box:focus {
+            border-color: #00b4db;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 10px rgba(0, 180, 219, 0.2);
+        }
+
+        /* LANGUAGE DROP-DOWN */
+        .lang-container {
+            position: absolute;
+            top: -50px;
+            right: 0;
+        }
+
+        .lang-select {
+            background: #111;
+            color: #fff;
+            border: 1px solid #00b4db;
+            padding: 5px 10px;
+            border-radius: 5px;
+            outline: none;
+            font-size: 12px;
+        }
+
+        /* COPYRIGHT TEXT */
+        .copyright {
+            margin-top: 40px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 1px;
+        }
+
+        /* MAINTENANCE SCREEN */
+        .maintenance-box {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff416c;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(255, 65, 108, 0.3);
+        }
+        .btn-tg {
+            background: linear-gradient(45deg, #0088cc, #00aacc);
+            box-shadow: 0 5px 15px rgba(0, 136, 204, 0.4);
+            margin-top: 20px;
+            display: inline-block;
+            text-decoration: none;
+            text-align: center;
+            line-height: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        
+        <!-- 🌐 Language Selector (Har screen par dikhega) -->
+        <div class="lang-container" id="langContainer">
+            <select class="lang-select" id="langSelect" onchange="changeLanguage(this.value)">
+                <option value="en">English</option>
+                <option value="hi">Hindi (India)</option>
+                <option value="pt">Português (Brazil)</option>
+                <!-- Aap yahan aur languages asani se add kar sakte hain -->
+            </select>
+        </div>
+
+        <!-- 🚀 SCREEN 1: WELCOME SCREEN -->
+        <div class="screen active" id="screenWelcome">
+            <h1 class="title-main">TEAM ASSAM MODS</h1>
+            <h2 class="title-sub">BISWAJIT HACRR</h2>
+            <button class="btn" id="btnContinue" onclick="goToLogin()">CONTINUE</button>
+            <div class="copyright">© 2026 TEAM ASSAM MODS. All Rights Reserved.</div>
+        </div>
+
+        <!-- 🔐 SCREEN 2: LOGIN SCREEN -->
+        <div class="screen" id="screenLogin">
+            <div class="title-login" id="loginTitle">TEAM ASSAM MODS V1</div>
+            
+            <div class="input-group">
+                <input type="text" class="input-box" id="username" placeholder="Username">
+            </div>
+            <div class="input-group">
+                <input type="password" class="input-box" id="password" placeholder="Password">
+            </div>
+            
+            <button class="btn" id="btnLogin" onclick="processLogin()">LOGIN</button>
+            <div class="copyright">© 2026 TEAM ASSAM MODS. All Rights Reserved.</div>
+        </div>
+
+        <!-- 🛠️ SCREEN 3: MAINTENANCE SCREEN -->
+        <div class="screen" id="screenMaintenance">
+            <div class="maintenance-box">
+                <h2 style="color: #ff416c; margin-top:0;">MAINTENANCE LOCK</h2>
+                <p style="font-size: 15px; line-height: 1.6;" id="maintenanceText">
+                    Hi Injector! App is currently expired or under maintenance. Please wait for the new update.
+                </p>
+                <a href="https://t.me/YourTelegramChannel" class="btn btn-tg" target="_blank">Join Telegram Channel</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 1. Firebase Configuration
+        const firebaseConfig = {
+            databaseURL: "https://biswahacrr-default-rtdb.firebaseio.com/"
+        };
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // 2. Multi-Language Dictionary
+        const langData = {
+            en: {
+                continue: "CONTINUE",
+                titleLogin: "TEAM ASSAM MODS V1",
+                userPlace: "Username",
+                passPlace: "Password",
+                loginBtn: "LOGIN",
+                emptyPass: "Please enter username and password!",
+                wrongUser: "Wrong Username or Password!",
+                expiredUser: "Your key has Expired!",
+                maintText: "Hi Injector! App is currently expired or under maintenance. Please wait for the new update."
+            },
+            hi: {
+                continue: "आगे बढ़ें (CONTINUE)",
+                titleLogin: "टीम असम मोड्स V1",
+                userPlace: "यूज़रनेम",
+                passPlace: "पासवर्ड",
+                loginBtn: "लॉगिन करें",
+                emptyPass: "कृपया यूज़रनेम और पासवर्ड डालें!",
+                wrongUser: "गलत यूज़रनेम या पासवर्ड!",
+                expiredUser: "आपकी की (Key) एक्सपायर हो चुकी hai!",
+                maintText: "हे इंजेक्टर! ऐप अभी एक्सपायर हो चुका है या मेंटेनेंस में है। कृपया नए अपडेट का इंतजार करें।"
+            },
+            pt: {
+                continue: "CONTINUAR",
+                titleLogin: "TEAM ASSAM MODS V1",
+                userPlace: "Usuário",
+                passPlace: "Senha",
+                loginBtn: "CONECTAR",
+                emptyPass: "Por favor, insira o usuário e a senha!",
+                wrongUser: "Usuário ou Senha Incorretos!",
+                expiredUser: "Sua chave expirou!",
+                maintText: "Olá Injector! O aplicativo expirou ou está em manutenção. Aguarde a nova atualização."
+            }
+        };
+
+        // 3. Language Handle (Background process se hatne par bhi save rahega)
+        let currentLang = localStorage.getItem("selectedLang") || "en";
+        document.getElementById("langSelect").value = currentLang;
+        applyLanguage(currentLang);
+
+        function changeLanguage(lang) {
+            localStorage.setItem("selectedLang", lang);
+            currentLang = lang;
+            applyLanguage(lang);
+        }
+
+        function applyLanguage(lang) {
+            const data = langData[lang];
+            document.getElementById("btnContinue").innerText = data.continue;
+            document.getElementById("loginTitle").innerText = data.titleLogin;
+            document.getElementById("username").placeholder = data.userPlace;
+            document.getElementById("password").placeholder = data.passPlace;
+            document.getElementById("btnLogin").innerText = data.loginBtn;
+            document.getElementById("maintenanceText").innerText = data.maintText;
+        }
+
+        // 4. Navigation
+        function goToLogin() {
+            // Login par jaane se pehle Maintenance Check karenge
+            checkMaintenance((isMaint) => {
+                if (isMaint) {
+                    showScreen("screenMaintenance");
+                    document.getElementById("langContainer").style.display = "none";
+                } else {
+                    showScreen("screenLogin");
+                }
+            });
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // 5. Firebase Realtime Logic (Maintenance & Users Check)
+        function checkMaintenance(callback) {
+            database.ref("maintenance").once("value", (snapshot) => {
+                const status = snapshot.val(); // admin panel should set true/false
+                callback(status === true || status === "on");
+            });
+        }
+
+        function processLogin() {
+            const userInp = document.getElementById("username").value.trim();
+            const passInp = document.getElementById("password").value.trim();
+            const data = langData[currentLang];
+
+            if (!userInp || !passInp) {
+                alert(data.emptyPass);
+                return;
+            }
+
+            // Realtime DB path lookup: users/username
+            database.ref("users/" + userInp).once("value", (snapshot) => {
+                if (snapshot.exists()) {
+                    const userData = snapshot.val();
+                    
+                    // Password validation
+                    if (userData.password === passInp) {
+                        
+                        // Expiry Time check (Assuming admin panel saves timestamp or date string)
+                        const currentTime = new Date().getTime(); 
+                        const expiryTime = userData.expiry; // Should be timestamp in ms from admin panel
+
+                        if (expiryTime && currentTime > expiryTime) {
+                            alert(data.expiredUser);
+                        } else {
+                            // SUCCESS! Correct User and Not Expired
+                            // AIDE Pro Webview Interface call karega Floating menu dikhane ke liye
+                            if (window.AndroidInterface) {
+                                window.AndroidInterface.onLoginSuccess();
+                            } else {
+                                alert("Login Success! (Floating Menu triggers in AIDE Pro App)");
+                            }
+                        }
+                    } else {
+                        alert(data.wrongUser);
+                    }
+                } else {
+                    alert(data.wrongUser);
+                }
+            });
+        }
+
+        // Realtime Maintenance live update listen karne ke liye
+        database.ref("maintenance").on("value", (snapshot) => {
+            const status = snapshot.val();
+            if (status === true || status === "on") {
+                showScreen("screenMaintenance");
+                document.getElementById("langContainer").style.display = "none";
+            }
+        });
+    </script>
+</body>
+</html>
